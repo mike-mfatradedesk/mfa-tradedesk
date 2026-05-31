@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MFA TRADEDESK</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/interact.js/1.10.27/interact.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #080c10;
+    --bg-panel: #0d1117;
+    --bg-panel2: #111820;
+    --bg-header: #0a0f15;
+    --border: #1e2d3d;
+    --border-bright: #2a4060;
+    --accent: #00d4ff;
+    --accent2: #00ff9d;
+    --accent3: #ff6b35;
+    --text-primary: #e8f4ff;
+    --text-secondary: #6b8fa8;
+    --text-dim: #3d5a72;
+    --panel-header: #0f1922;
+    --panel-glow: 0 0 0 1px rgba(0,212,255,0.08), 0 4px 24px rgba(0,0,0,0.6);
+    --glow: 0 0 20px rgba(0,212,255,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-base);
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── SHARED NAV ── */
+  #navbar {
+    height: 48px;
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 32px;
+    gap: 24px;
+    flex-shrink: 0;
+    z-index: 200;
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .logo-dot {
+    width: 6px; height: 6px;
+    background: var(--accent2);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+
+  .nav-links {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .nav-link {
+    padding: 6px 16px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    border: 1px solid transparent;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: none;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .nav-link:hover { color: var(--text-primary); border-color: var(--border); }
+  .nav-link.active { color: var(--accent); border-color: var(--border-bright); background: rgba(0,212,255,0.04); }
+  .nav-link.cta {
+    background: var(--accent);
+    color: var(--bg-base);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .nav-link.cta:hover { background: var(--accent2); border-color: var(--accent2); }
+  .nav-link.cta.active-page {
+    background: rgba(0,212,255,0.12);
+    color: var(--accent);
+    border-color: var(--border-bright);
+  }
+
+  /* Dashboard tab bar (only visible on dashboard page) */
+  #dash-tabbar {
+    display: none;
+    gap: 4px;
+  }
+  .dash-tab {
+    padding: 6px 18px;
+    border-radius: 4px 4px 0 0;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    background: transparent;
+    color: var(--text-secondary);
+    transition: all 0.2s;
+    position: relative;
+    top: 1px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .dash-tab:hover { color: var(--text-primary); border-color: var(--border-bright); }
+  .dash-tab.active { background: var(--bg-base); color: var(--accent); border-color: var(--border-bright); border-bottom-color: var(--bg-base); }
+  .tab-number {
+    display: inline-block;
+    width: 16px; height: 16px;
+    background: rgba(0,212,255,0.1);
+    border-radius: 3px;
+    text-align: center;
+    line-height: 16px;
+    margin-right: 6px;
+    font-size: 9px;
+    color: var(--accent);
+  }
+  .dash-tab.active .tab-number { background: rgba(0,212,255,0.2); }
+
+  .nav-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* Dashboard sync controls (only visible on dashboard page) */
+  #dash-controls { display: none; align-items: center; gap: 12px; }
+
+  .sync-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    color: var(--text-secondary);
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+  .sync-dot { width: 6px; height: 6px; background: var(--accent2); border-radius: 50%; animation: pulse 1.5s infinite; }
+
+  .sync-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-bright);
+    border-radius: 4px;
+    padding: 3px 8px;
+    background: rgba(0,212,255,0.04);
+  }
+  .sync-input-wrap span { color: var(--accent); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; }
+  #masterSymbol {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    width: 80px;
+    text-transform: uppercase;
+  }
+  #syncBtn {
+    background: var(--accent);
+    color: var(--bg-base);
+    border: none;
+    border-radius: 3px;
+    padding: 3px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.06em;
+    transition: all 0.15s;
+  }
+  #syncBtn:hover { background: var(--accent2); }
+
+  .time-display { font-size: 11px; color: var(--text-dim); letter-spacing: 0.05em; }
+
+  /* ── PAGE SYSTEM ── */
+  #app {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .page {
+    display: none;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0; left: 0;
+  }
+  .page.active { display: flex; flex-direction: column; }
+
+  /* ══════════════════════════════════════
+     HOME PAGE — two-column, no-scroll
+  ══════════════════════════════════════ */
+  #page-home {
+    overflow: hidden;
+    flex-direction: column;
+  }
+
+  /* Main two-column row */
+  .home-main {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  /* LEFT: hero column */
+  .home-left {
+    width: 38%;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    padding: 48px 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .hero-label {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero-label::before { content: ''; width: 24px; height: 1px; background: var(--accent); }
+
+  h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(36px, 4.2vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    margin-bottom: 20px;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+
+  .hero-desc {
+    font-size: 12px;
+    line-height: 1.85;
+    color: var(--text-secondary);
+    font-weight: 300;
+    margin-bottom: 32px;
+  }
+
+  .hero-cta { display: flex; gap: 10px; align-items: center; }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    background: var(--accent);
+    color: var(--bg-base);
+    border: none;
+    border-radius: 3px;
+    padding: 9px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-primary:hover { background: var(--accent2); }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 9px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+  .btn-ghost:hover { color: var(--text-primary); border-color: var(--border-bright); }
+
+  /* RIGHT: info sections column */
+  .home-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .home-section {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    gap: 28px;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    min-height: 0;
+    padding: 28px 32px;
+  }
+  .home-section:last-child { border-bottom: none; }
+
+  /* Filled cyan label badge */
+  .home-section-label {
+    flex-shrink: 0;
+    width: 130px;
+    background: var(--accent);
+    color: var(--bg-base);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 7px 0;
+    text-align: center;
+    border-radius: 1px;
+  }
+
+  .home-section-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .home-section-body p {
+    font-size: 11px;
+    line-height: 1.85;
+    color: var(--text-secondary);
+    font-weight: 300;
+  }
+
+  /* Capabilities: vertical list */
+  .cap-list { display: flex; flex-direction: column; gap: 14px; }
+  .cap-list-item { display: flex; flex-direction: column; gap: 3px; }
+  .cap-list-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-primary);
+    letter-spacing: 0.01em;
+  }
+  .cap-list-desc { font-size: 10px; color: var(--text-secondary); line-height: 1.6; font-weight: 300; }
+
+  /* Tech stack tags */
+  .stack-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .stack-tag {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 2px;
+    color: var(--text-secondary);
+    background: var(--bg-panel);
+    transition: border-color 0.15s;
+  }
+  .stack-tag:hover { border-color: var(--border-bright); color: var(--text-primary); }
+
+  /* Bottom bar: private notice + footer combined */
+  .home-bottom {
+    flex-shrink: 0;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 32px;
+    gap: 24px;
+  }
+
+  .private-notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    flex: 1;
+  }
+  .private-notice::before { content: '⚿'; font-size: 14px; color: var(--text-dim); flex-shrink: 0; }
+
+  .footer-right-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .footer-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .footer-meta { font-size: 9px; color: var(--text-dim); letter-spacing: 0.06em; text-align: right; }
+  .footer-meta a { color: var(--accent); text-decoration: none; }
+  .footer-meta a:hover { text-decoration: underline; }
+
+  /* ══════════════════════════════════════
+     DASHBOARD PAGE
+  ══════════════════════════════════════ */
+  #page-dashboard {
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #workspace {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .tab-content {
+    display: none;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0; left: 0;
+  }
+  .tab-content.active { display: block; }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: var(--panel-glow);
+    position: relative;
+    transition: border-color 0.2s;
+    min-width: 150px;
+    min-height: 100px;
+  }
+  .panel:hover { border-color: var(--border-bright); }
+  .panel.synced { border-color: rgba(0,212,255,0.3); }
+
+  .panel-header {
+    height: 34px;
+    background: var(--panel-header);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    gap: 8px;
+    flex-shrink: 0;
+    cursor: move;
+    user-select: none;
+  }
+  .panel-header:hover { background: #131e2a; }
+
+  .panel-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 10px; }
+  .icon-chart  { background: rgba(0,212,255,0.15); color: var(--accent); }
+  .icon-screen { background: rgba(0,255,157,0.15); color: var(--accent2); }
+  .icon-news   { background: rgba(255,107,53,0.15); color: var(--accent3); }
+
+  .panel-title { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); }
+  .panel-symbol { font-size: 11px; font-weight: 600; color: var(--accent); margin-left: 4px; letter-spacing: 0.05em; }
+
+  .panel-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+
+  .symbol-input {
+    background: rgba(0,212,255,0.06);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 7px;
+    width: 72px;
+    text-transform: uppercase;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .symbol-input:focus { border-color: var(--accent); }
+
+  .btn-small {
+    background: rgba(0,212,255,0.1);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text-secondary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 3px 7px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-small:hover { border-color: var(--accent); color: var(--accent); }
+
+  .tf-selector { display: flex; gap: 2px; }
+  .tf-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    padding: 2px 5px;
+    cursor: pointer;
+    transition: all 0.1s;
+  }
+  .tf-btn:hover, .tf-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(0,212,255,0.08); }
+
+  .sync-indicator { width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); transition: background 0.2s; cursor: pointer; flex-shrink: 0; }
+  .sync-indicator.on { background: var(--accent2); box-shadow: 0 0 6px var(--accent2); }
+
+  .panel-body { flex: 1; overflow: hidden; position: relative; background: var(--bg-panel2); }
+  .panel-body iframe { width: 100%; height: 100%; border: none; display: block; }
+
+  .panel-loading {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg-panel2);
+    flex-direction: column; gap: 12px;
+    font-size: 11px; color: var(--text-dim);
+    letter-spacing: 0.08em; text-transform: uppercase;
+    z-index: 5; pointer-events: none;
+    opacity: 1; transition: opacity 0.4s;
+  }
+  .panel-loading.hidden { opacity: 0; }
+  .loader { width: 24px; height: 24px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── STATUS BAR ── */
+  #statusbar {
+    height: 24px;
+    background: var(--bg-header);
+    border-top: 1px solid var(--border);
+    display: none;
+    align-items: center;
+    padding: 0 16px;
+    gap: 20px;
+    flex-shrink: 0;
+  }
+  .status-item { font-size: 10px; color: var(--text-dim); display: flex; align-items: center; gap: 5px; letter-spacing: 0.05em; }
+  .status-item .val { color: var(--text-secondary); }
+  .status-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent2); }
+
+
+  /* ── TOOLTIPS ── */
+  [data-tip] { position: relative; }
+  [data-tip]::after {
+    content: attr(data-tip);
+    position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+    background: #1a2e42; border: 1px solid var(--border-bright);
+    color: var(--text-primary); font-size: 10px; padding: 4px 8px;
+    border-radius: 3px; white-space: nowrap; pointer-events: none;
+    opacity: 0; transition: opacity 0.15s; z-index: 999;
+  }
+  [data-tip]:hover::after { opacity: 1; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    #navbar { padding: 0 16px; }
+    .hero, .section { padding-left: 24px; padding-right: 24px; }
+    .rule, .private-banner { margin-left: 24px; margin-right: 24px; }
+    footer { margin-left: 24px; margin-right: 24px; flex-direction: column; gap: 20px; align-items: flex-start; }
+    .section-grid { grid-template-columns: 1fr; gap: 16px; }
+    .caps-grid { grid-template-columns: 1fr; }
+    .hero-cta { flex-direction: column; align-items: flex-start; }
+    .home-left { padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── SHARED NAV ── -->
+<div id="navbar">
+  <div class="nav-logo" onclick="showPage('home')">
+    <div class="logo-dot"></div>
+    MFA TRADEDESK
+  </div>
+
+  <div class="nav-links">
+    <button class="nav-link active" id="nav-overview" onclick="showPage('home')">Overview</button>
+
+    <!-- Dashboard tab bar — shown only when on dashboard page -->
+    <div id="dash-tabbar">
+      <div class="dash-tab active" onclick="switchDashTab(1)">
+        <span class="tab-number">1</span>Watchdesk
+      </div>
+      <div class="dash-tab" onclick="switchDashTab(2)">
+        <span class="tab-number">2</span>Multi-Chart
+      </div>
+    </div>
+
+    <button class="nav-link cta" id="nav-dashboard" onclick="showPage('dashboard')">Open Dashboard →</button>
+  </div>
+
+  <div class="nav-right">
+    <!-- Sync controls — shown only when on dashboard page -->
+    <div id="dash-controls">
+      <div class="sync-badge" id="syncBadge" data-tip="Charts synced on Tab 1">
+        <div class="sync-dot"></div>
+        Sync Active
+      </div>
+      <div class="sync-input-wrap">
+        <span>Sync →</span>
+        <input id="masterSymbol" type="text" value="AAPL" placeholder="SYMBOL" />
+        <button id="syncBtn" onclick="syncAllCharts()">Apply</button>
+      </div>
+    </div>
+    <div class="time-display" id="clockDisplay">--:--:-- ET</div>
+  </div>
+</div>
+
+<!-- ── APP ── -->
+<div id="app">
+
+  <!-- ══ HOME PAGE ══ -->
+  <div class="page active" id="page-home">
+
+    <!-- Two-column main area -->
+    <div class="home-main">
+
+      <!-- LEFT: Hero -->
+      <div class="home-left">
+        <div class="hero-label">MFA TRADEDESK</div>
+        <h1>A personal<br><em>trading dashboard</em><br>built for precision.</h1>
+        <p class="hero-desc">
+          MFA TRADEDESK is a privately developed platform for managing and visualizing
+          market data across multiple monitors and custom layouts — built exclusively
+          for personal proprietary trading use.
+        </p>
+        <div class="hero-cta">
+          <button class="btn-primary" onclick="showPage('dashboard')">Open Dashboard →</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: Info sections -->
+      <div class="home-right">
+
+        <div class="home-section">
+          <div class="home-section-label">About</div>
+          <div class="home-section-body">
+            <p>
+              MFA TRADEDESK is an internal tool developed to support active equity trading.
+              The platform integrates real-time market data, charting, and screening capabilities
+              into a custom multi-panel interface optimized for a multi-monitor trading setup.
+            </p>
+            <p>
+              This is not a commercial product and is not distributed, sold, or licensed to
+              any third parties. All tools built under MFA TRADEDESK are for the sole use
+              of the operator.
+            </p>
+          </div>
+        </div>
+
+        <div class="home-section">
+          <div class="home-section-label">Capabilities</div>
+          <div class="home-section-body">
+            <div class="cap-list">
+              <div class="cap-list-item">
+                <div class="cap-list-title">Multi-Chart Layouts</div>
+                <div class="cap-list-desc">Custom resizable panel layouts across multiple monitors with synchronized symbol tracking.</div>
+              </div>
+              <div class="cap-list-item">
+                <div class="cap-list-title">Real-Time Screening</div>
+                <div class="cap-list-desc">Live market screeners integrated directly into the dashboard alongside charting views.</div>
+              </div>
+              <div class="cap-list-item">
+                <div class="cap-list-title">News &amp; Data Feeds</div>
+                <div class="cap-list-desc">Aggregated market news and data feeds surfaced in context with active chart positions.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-section">
+          <div class="home-section-label">Technology</div>
+          <div class="home-section-body">
+            <p>
+              The dashboard is built as a lightweight browser-based application using standard
+              web technologies. Market data and charting are powered via the
+              TradingView Advanced Charting Library under a personal-use license.
+            </p>
+            <div class="stack-list">
+              <span class="stack-tag">HTML / CSS / JS</span>
+              <span class="stack-tag">TradingView Charting Library</span>
+              <span class="stack-tag">US Equities Data</span>
+              <span class="stack-tag">Real-Time Feeds</span>
+              <span class="stack-tag">Multi-Monitor</span>
+              <span class="stack-tag">Internal Only</span>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /home-right -->
+    </div><!-- /home-main -->
+
+    <!-- Bottom bar: private notice + footer info -->
+    <div class="home-bottom">
+      <div class="private-notice">
+        This platform is a private, internal tool operated solely by MFA TRADEDESK.
+        Not publicly accessible, not commercially distributed, and not affiliated with
+        any financial institution or brokerage.
+      </div>
+      <div class="footer-right-group">
+        <div class="footer-name">MFA TRADEDESK</div>
+        <div class="footer-meta">Contact: <a href="mailto:hello@mfatradedesk.com">hello@mfatradedesk.com</a></div>
+        <div class="footer-meta" id="homeClockDisplay">--:--:-- ET</div>
+      </div>
+    </div>
+
+  </div><!-- /page-home -->
+
+  <!-- ══ DASHBOARD PAGE ══ -->
+  <div class="page" id="page-dashboard">
+
+    <div id="workspace">
+
+      <!-- TAB 1: Watchdesk -->
+      <div class="tab-content active" id="dtab1">
+        <div style="display:flex;width:100%;height:100%;gap:6px;padding:6px;">
+
+          <div style="width:340px;flex-shrink:0;display:flex;flex-direction:column;gap:6px;">
+
+            <div class="panel" style="flex:1;">
+              <div class="panel-header">
+                <div class="panel-icon icon-screen">▤</div>
+                <span class="panel-title">Screener</span>
+                <div class="panel-actions">
+                  <button class="btn-small" onclick="reloadWidget('screener-frame')" data-tip="Reload">↺</button>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="panel-loading" id="screener-load"><div class="loader"></div>Loading</div>
+                <iframe id="screener-frame"
+                  src="https://s.tradingview.com/embed-widget/screener/?locale=en#%7B%22width%22%3A%22100%25%22%2C%22height%22%3A%22100%25%22%2C%22defaultColumn%22%3A%22overview%22%2C%22screener_type%22%3A%22crypto_mkt%22%2C%22displayCurrency%22%3A%22USD%22%2C%22colorTheme%22%3A%22dark%22%2C%22locale%22%3A%22en%22%7D"
+                  onload="hideLoader('screener-load')">
+                </iframe>
+              </div>
+            </div>
+
+            <div class="panel" style="flex:1;">
+              <div class="panel-header">
+                <div class="panel-icon icon-news">◈</div>
+                <span class="panel-title">News Feed</span>
+                <div class="panel-actions">
+                  <button class="btn-small" onclick="reloadWidget('news-frame')" data-tip="Reload">↺</button>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="panel-loading" id="news-load"><div class="loader"></div>Loading</div>
+                <iframe id="news-frame"
+                  src="https://s.tradingview.com/embed-widget/timeline/?locale=en#%7B%22feedMode%22%3A%22market%22%2C%22market%22%3A%22stock%22%2C%22isTransparent%22%3Atrue%2C%22displayMode%22%3A%22regular%22%2C%22width%22%3A%22100%25%22%2C%22height%22%3A%22100%25%22%2C%22colorTheme%22%3A%22dark%22%2C%22locale%22%3A%22en%22%7D"
+                  onload="hideLoader('news-load')">
+                </iframe>
+              </div>
+            </div>
+
+          </div>
+
+          <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;">
+
+            <div class="panel synced" id="chart-panel-1">
+              <div class="panel-header">
+                <div class="panel-icon icon-chart">▲</div>
+                <span class="panel-title">Chart</span>
+                <span class="panel-symbol" id="sym-label-1">AAPL</span>
+                <div class="panel-actions">
+                  <div class="tf-selector">
+                    <button class="tf-btn active" onclick="setTF(1,'1',this)">1m</button>
+                    <button class="tf-btn" onclick="setTF(1,'5',this)">5m</button>
+                    <button class="tf-btn" onclick="setTF(1,'D',this)">D</button>
+                  </div>
+                  <div class="sync-indicator on" id="sync-1" onclick="toggleSync(1)" data-tip="Toggle sync"></div>
+                  <input class="symbol-input" id="sym-1" value="AAPL" onkeydown="if(event.key==='Enter')updateChart(1)" />
+                  <button class="btn-small" onclick="updateChart(1)">Go</button>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="panel-loading" id="c1-load"><div class="loader"></div>Loading</div>
+                <iframe id="chart-frame-1" onload="hideLoader('c1-load')"></iframe>
+              </div>
+            </div>
+
+            <div class="panel synced" id="chart-panel-2">
+              <div class="panel-header">
+                <div class="panel-icon icon-chart">▲</div>
+                <span class="panel-title">Chart</span>
+                <span class="panel-symbol" id="sym-label-2">AAPL</span>
+                <div class="panel-actions">
+                  <div class="tf-selector">
+                    <button class="tf-btn" onclick="setTF(2,'1',this)">1m</button>
+                    <button class="tf-btn active" onclick="setTF(2,'5',this)">5m</button>
+                    <button class="tf-btn" onclick="setTF(2,'D',this)">D</button>
+                  </div>
+                  <div class="sync-indicator on" id="sync-2" onclick="toggleSync(2)" data-tip="Toggle sync"></div>
+                  <input class="symbol-input" id="sym-2" value="AAPL" onkeydown="if(event.key==='Enter')updateChart(2)" />
+                  <button class="btn-small" onclick="updateChart(2)">Go</button>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="panel-loading" id="c2-load"><div class="loader"></div>Loading</div>
+                <iframe id="chart-frame-2" onload="hideLoader('c2-load')"></iframe>
+              </div>
+            </div>
+
+            <div class="panel synced" id="chart-panel-3" style="grid-column:1/3;">
+              <div class="panel-header">
+                <div class="panel-icon icon-chart">▲</div>
+                <span class="panel-title">Chart</span>
+                <span class="panel-symbol" id="sym-label-3">AAPL</span>
+                <div class="panel-actions">
+                  <div class="tf-selector">
+                    <button class="tf-btn" onclick="setTF(3,'1',this)">1m</button>
+                    <button class="tf-btn" onclick="setTF(3,'5',this)">5m</button>
+                    <button class="tf-btn active" onclick="setTF(3,'D',this)">D</button>
+                    <button class="tf-btn" onclick="setTF(3,'W',this)">W</button>
+                  </div>
+                  <div class="sync-indicator on" id="sync-3" onclick="toggleSync(3)" data-tip="Toggle sync"></div>
+                  <input class="symbol-input" id="sym-3" value="AAPL" onkeydown="if(event.key==='Enter')updateChart(3)" />
+                  <button class="btn-small" onclick="updateChart(3)">Go</button>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="panel-loading" id="c3-load"><div class="loader"></div>Loading</div>
+                <iframe id="chart-frame-3" onload="hideLoader('c3-load')"></iframe>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Multi-Chart -->
+      <div class="tab-content" id="dtab2">
+        <div style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;padding:6px;width:100%;height:100%;">
+
+          <div class="panel" id="chart-panel-A">
+            <div class="panel-header">
+              <div class="panel-icon icon-chart">▲</div>
+              <span class="panel-title">Chart A</span>
+              <span class="panel-symbol" id="sym-label-A">NVDA</span>
+              <div class="panel-actions">
+                <div class="tf-selector">
+                  <button class="tf-btn active" onclick="setTF('A','1',this)">1m</button>
+                  <button class="tf-btn" onclick="setTF('A','5',this)">5m</button>
+                  <button class="tf-btn" onclick="setTF('A','D',this)">D</button>
+                </div>
+                <input class="symbol-input" id="sym-A" value="NVDA" onkeydown="if(event.key==='Enter')updateChart('A')" />
+                <button class="btn-small" onclick="updateChart('A')">Go</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="panel-loading" id="cA-load"><div class="loader"></div>Loading</div>
+              <iframe id="chart-frame-A" onload="hideLoader('cA-load')"></iframe>
+            </div>
+          </div>
+
+          <div class="panel" id="chart-panel-B">
+            <div class="panel-header">
+              <div class="panel-icon icon-chart">▲</div>
+              <span class="panel-title">Chart B</span>
+              <span class="panel-symbol" id="sym-label-B">TSLA</span>
+              <div class="panel-actions">
+                <div class="tf-selector">
+                  <button class="tf-btn active" onclick="setTF('B','1',this)">1m</button>
+                  <button class="tf-btn" onclick="setTF('B','5',this)">5m</button>
+                  <button class="tf-btn" onclick="setTF('B','D',this)">D</button>
+                </div>
+                <input class="symbol-input" id="sym-B" value="TSLA" onkeydown="if(event.key==='Enter')updateChart('B')" />
+                <button class="btn-small" onclick="updateChart('B')">Go</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="panel-loading" id="cB-load"><div class="loader"></div>Loading</div>
+              <iframe id="chart-frame-B" onload="hideLoader('cB-load')"></iframe>
+            </div>
+          </div>
+
+          <div class="panel" id="chart-panel-C">
+            <div class="panel-header">
+              <div class="panel-icon icon-chart">▲</div>
+              <span class="panel-title">Chart C</span>
+              <span class="panel-symbol" id="sym-label-C">SPY</span>
+              <div class="panel-actions">
+                <div class="tf-selector">
+                  <button class="tf-btn active" onclick="setTF('C','1',this)">1m</button>
+                  <button class="tf-btn" onclick="setTF('C','5',this)">5m</button>
+                  <button class="tf-btn" onclick="setTF('C','D',this)">D</button>
+                </div>
+                <input class="symbol-input" id="sym-C" value="SPY" onkeydown="if(event.key==='Enter')updateChart('C')" />
+                <button class="btn-small" onclick="updateChart('C')">Go</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="panel-loading" id="cC-load"><div class="loader"></div>Loading</div>
+              <iframe id="chart-frame-C" onload="hideLoader('cC-load')"></iframe>
+            </div>
+          </div>
+
+          <div class="panel" id="chart-panel-D">
+            <div class="panel-header">
+              <div class="panel-icon icon-chart">▲</div>
+              <span class="panel-title">Chart D</span>
+              <span class="panel-symbol" id="sym-label-D">QQQ</span>
+              <div class="panel-actions">
+                <div class="tf-selector">
+                  <button class="tf-btn active" onclick="setTF('D','1',this)">1m</button>
+                  <button class="tf-btn" onclick="setTF('D','5',this)">5m</button>
+                  <button class="tf-btn" onclick="setTF('D','D',this)">D</button>
+                </div>
+                <input class="symbol-input" id="sym-D" value="QQQ" onkeydown="if(event.key==='Enter')updateChart('D')" />
+                <button class="btn-small" onclick="updateChart('D')">Go</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="panel-loading" id="cD-load"><div class="loader"></div>Loading</div>
+              <iframe id="chart-frame-D" onload="hideLoader('cD-load')"></iframe>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /workspace -->
+
+    <div id="statusbar">
+      <div class="status-item"><div class="status-dot"></div><span>Market</span><span class="val" id="marketStatus">Closed</span></div>
+      <div class="status-item">Tab 1: <span class="val">1 Screener · 1 News · 3 Charts</span></div>
+      <div class="status-item">Tab 2: <span class="val">4 Independent Charts</span></div>
+      <div class="status-item" style="margin-left:auto;">Sync group: <span class="val" id="syncCount">3 charts</span></div>
+    </div>
+
+  </div><!-- /page-dashboard -->
+
+</div><!-- /app -->
+
+<script>
+// ── PAGE SWITCHING ──
+let dashChartsLoaded = false;
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${name}`).classList.add('active');
+
+  const isHome = name === 'home';
+  const isDash = name === 'dashboard';
+
+  // Nav state
+  document.getElementById('nav-overview').classList.toggle('active', isHome);
+  document.getElementById('nav-dashboard').classList.toggle('active', isDash);
+  document.getElementById('nav-dashboard').classList.toggle('cta', isHome);
+  document.getElementById('nav-dashboard').classList.toggle('active-page', isDash);
+
+  // Show/hide dashboard controls & tabbar
+  document.getElementById('dash-tabbar').style.display = isDash ? 'flex' : 'none';
+  document.getElementById('dash-controls').style.display = isDash ? 'flex' : 'none';
+
+  // Show/hide status bars
+  document.getElementById('statusbar').style.display = isDash ? 'flex' : 'none';
+
+  // Load charts lazily on first visit
+  if (isDash && !dashChartsLoaded) {
+    dashChartsLoaded = true;
+    initAllCharts();
+    updateSyncCount();
+  }
+}
+
+// ── DASHBOARD TAB SWITCHING ──
+function switchDashTab(n) {
+  document.querySelectorAll('.dash-tab').forEach((t, i) => t.classList.toggle('active', i === n - 1));
+  document.querySelectorAll('.tab-content').forEach((c, i) => c.classList.toggle('active', i === n - 1));
+  document.getElementById('syncBadge').style.opacity = n === 1 ? '1' : '0.3';
+}
+
+// ── CHART STATE ──
+const chartState = {
+  1: { symbol: 'AAPL', tf: '1',  synced: true  },
+  2: { symbol: 'AAPL', tf: '5',  synced: true  },
+  3: { symbol: 'AAPL', tf: 'D',  synced: true  },
+  A: { symbol: 'NVDA', tf: '1',  synced: false },
+  B: { symbol: 'TSLA', tf: '1',  synced: false },
+  C: { symbol: 'SPY',  tf: '1',  synced: false },
+  D: { symbol: 'QQQ',  tf: '1',  synced: false },
+};
+
+function buildChartSrc(symbol, tf) {
+  const tvSymbol = symbol.includes(':') ? symbol : `NASDAQ:${symbol}`;
+  const params = new URLSearchParams({
+    symbol: tvSymbol, interval: tf, theme: 'dark', locale: 'en',
+    autosize: '1', hide_side_toolbar: '0', allow_symbol_change: '1',
+    backgroundColor: 'rgba(13,17,23,1)', gridColor: 'rgba(30,45,61,0.5)', hide_volume: '0',
+  });
+  return `https://s.tradingview.com/widgetembed/?${params.toString()}`;
+}
+
+function loadChart(id) {
+  const s = chartState[id];
+  const frame = document.getElementById(`chart-frame-${id}`);
+  if (!frame) return;
+  const loader = document.getElementById(`c${id}-load`);
+  if (loader) loader.classList.remove('hidden');
+  frame.src = buildChartSrc(s.symbol, s.tf);
+}
+
+function initAllCharts() {
+  Object.keys(chartState).forEach(id => loadChart(id));
+}
+
+function updateChart(id) {
+  const input = document.getElementById(`sym-${id}`);
+  if (!input) return;
+  const sym = input.value.trim().toUpperCase();
+  if (!sym) return;
+  chartState[id].symbol = sym;
+  const label = document.getElementById(`sym-label-${id}`);
+  if (label) label.textContent = sym;
+  const loader = document.getElementById(`c${id}-load`);
+  if (loader) loader.classList.remove('hidden');
+  loadChart(id);
+}
+
+function syncAllCharts() {
+  const master = document.getElementById('masterSymbol').value.trim().toUpperCase();
+  if (!master) return;
+  [1, 2, 3].forEach(id => {
+    if (chartState[id].synced) {
+      chartState[id].symbol = master;
+      const inp = document.getElementById(`sym-${id}`);
+      if (inp) inp.value = master;
+      const label = document.getElementById(`sym-label-${id}`);
+      if (label) label.textContent = master;
+      const loader = document.getElementById(`c${id}-load`);
+      if (loader) loader.classList.remove('hidden');
+      loadChart(id);
+    }
+  });
+  updateSyncCount();
+}
+
+function toggleSync(id) {
+  chartState[id].synced = !chartState[id].synced;
+  document.getElementById(`sync-${id}`).classList.toggle('on', chartState[id].synced);
+  document.getElementById(`chart-panel-${id}`).classList.toggle('synced', chartState[id].synced);
+  updateSyncCount();
+}
+
+function updateSyncCount() {
+  const count = [1,2,3].filter(id => chartState[id].synced).length;
+  document.getElementById('syncCount').textContent = `${count} chart${count !== 1 ? 's' : ''}`;
+}
+
+function setTF(id, tf, btn) {
+  chartState[id].tf = tf;
+  const panel = document.getElementById(`chart-panel-${id}`);
+  if (panel) panel.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const loader = document.getElementById(`c${id}-load`);
+  if (loader) loader.classList.remove('hidden');
+  loadChart(id);
+}
+
+function hideLoader(id) {
+  const el = document.getElementById(id);
+  if (el) setTimeout(() => el.classList.add('hidden'), 300);
+}
+
+function reloadWidget(frameId) {
+  const frame = document.getElementById(frameId);
+  if (frame) { const src = frame.src; frame.src = ''; setTimeout(() => { frame.src = src; }, 100); }
+}
+
+// ── CLOCK & MARKET STATUS ──
+function updateClock() {
+  const now = new Date();
+  const et = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+  const h = String(et.getHours()).padStart(2,'0');
+  const m = String(et.getMinutes()).padStart(2,'0');
+  const s = String(et.getSeconds()).padStart(2,'0');
+  const timeStr = `${h}:${m}:${s} ET`;
+  document.getElementById('clockDisplay').textContent = timeStr;
+  document.getElementById('homeClockDisplay').textContent = timeStr;
+
+  const day = et.getDay();
+  const totalMin = et.getHours() * 60 + et.getMinutes();
+  const isWeekday = day >= 1 && day <= 5;
+  let status = 'Closed', color = 'var(--text-dim)';
+  if (isWeekday) {
+    if      (totalMin >= 570  && totalMin < 960)  { status = 'Open';        color = 'var(--accent2)'; }
+    else if (totalMin >= 240  && totalMin < 570)  { status = 'Pre-Market';  color = 'var(--accent)';  }
+    else if (totalMin >= 960  && totalMin < 1080) { status = 'After-Hours'; color = '#ff9f1c';        }
+  }
+  const el = document.getElementById('marketStatus');
+  if (el) { el.textContent = status; el.style.color = color; }
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── MASTER SYMBOL ENTER KEY ──
+document.getElementById('masterSymbol').addEventListener('keydown', e => {
+  if (e.key === 'Enter') syncAllCharts();
+});
+
+// ── INTERACT.JS ──
+interact('.panel-header').draggable({
+  listeners: {
+    move(event) {
+      const panel = event.target.closest('.panel');
+      if (!panel) return;
+      const x = (parseFloat(panel.getAttribute('data-x')) || 0) + event.dx;
+      const y = (parseFloat(panel.getAttribute('data-y')) || 0) + event.dy;
+      panel.style.transform = `translate(${x}px,${y}px)`;
+      panel.style.zIndex = 50;
+      panel.setAttribute('data-x', x);
+      panel.setAttribute('data-y', y);
+    },
+    end(event) {
+      const panel = event.target.closest('.panel');
+      if (!panel) return;
+      panel.style.transition = 'transform 0.25s ease';
+      panel.style.transform = 'translate(0,0)';
+      panel.style.zIndex = '';
+      panel.setAttribute('data-x', 0);
+      panel.setAttribute('data-y', 0);
+      setTimeout(() => { panel.style.transition = ''; }, 300);
+    }
+  }
+});
+
+interact('.panel').resizable({
+  edges: { right: true, bottom: true, bottomRight: true },
+  listeners: {
+    move(event) {
+      const { target } = event;
+      const w = Math.max(200, (parseFloat(target.style.width)  || target.offsetWidth)  + event.deltaRect.width);
+      const h = Math.max(150, (parseFloat(target.style.height) || target.offsetHeight) + event.deltaRect.height);
+      target.style.width  = `${w}px`;
+      target.style.height = `${h}px`;
+    }
+  },
+  modifiers: [interact.modifiers.restrictSize({ min: { width: 200, height: 150 } })]
+});
+
+// ── INIT ──
+showPage('home');
+</script>
+</body>
+</html>
